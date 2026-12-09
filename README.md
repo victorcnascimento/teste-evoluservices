@@ -31,6 +31,7 @@ Projeto de automação de testes End-to-End (E2E) desenvolvido com **JavaScript 
 │   └── testData.js            # Geradores dinâmicos de cartão (Luhn), CPF válido, validades e parser BRL
 ├── tests/
 │   ├── checkout.spec.js              # Cenários principais E2E (sucesso, cartão vencido e recuperação)
+│   ├── frete-data-driven.spec.js     # Cálculo de frete parametrizado (Data-Driven)
 │   ├── navegacao-checkout.spec.js    # Controle de fluxo (cancelar popup e botão Voltar/troca de frete)
 │   ├── regras-negocio.spec.js        # Parcelamento dinâmico e testes de valor-limite (Boundary Testing)
 │   └── validacoes-pagamento.spec.js  # Cenários negativos de validação dos campos do formulário
@@ -79,6 +80,9 @@ Projeto de automação de testes End-to-End (E2E) desenvolvido com **JavaScript 
 ### 6. Regras de negócio e Boundary Testing (`tests/regras-negocio.spec.js`)
 - **Parcelamento dinâmico:** valida que a quantidade de parcelas respeita `Math.min(6, Math.floor(total / 100))` e conclui a compra na maior parcela disponível validando popup e tela de sucesso.
 - **Fronteiras de validade:** valida que cartão vencendo no **mês/ano atual** é aprovado e cartão vencido no **mês imediatamente anterior** é recusado.
+
+### 7. Cálculo de frete parametrizado — Data-Driven (`tests/frete-data-driven.spec.js`)
+- Valida dinamicamente o resumo de frete, recálculo do total (`subtotal + frete`) e liberação do botão **Finalizar** para as 3 modalidades: **Rápido** (`R$ 45,00`), **Demorado** (`R$ 20,00`) e **Retirar na loja** (`R$ 0,00`).
 
 ## Pré-requisitos
 
