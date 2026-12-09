@@ -8,13 +8,13 @@ class CarrinhoPage {
     this.page = page;
     this.tela = page.locator('#tela-carrinho');
     this.avisoTeste = this.tela.locator('.aviso-teste');
-    this.titulo = this.tela.locator('.titulo');
+    this.titulo = this.tela.getByRole('heading', { level: 1 });
     this.itens = this.tela.locator('.lista-itens .item');
     this.precosItens = this.tela.locator('.lista-itens .item-preco');
     this.subtotal = this.tela.locator('.valor-subtotal');
     this.freteResumo = this.tela.locator('.valor-frete');
     this.total = page.locator('#total-carrinho');
-    this.btnFinalizar = page.locator('#btn-finalizar');
+    this.btnFinalizar = this.tela.getByRole('button', { name: 'Finalizar' });
   }
 
   async acessar() {

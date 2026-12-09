@@ -10,7 +10,7 @@ class SucessoPage {
     this.total = this.tela.locator('.sucesso-total');
     this.parcelamento = this.tela.locator('.sucesso-parcelamento');
     this.cartao = this.tela.locator('.sucesso-cartao');
-    this.btnNovaCompra = this.tela.locator('.btn-nova-compra');
+    this.btnNovaCompra = this.tela.getByRole('button', { name: /nova compra/i });
   }
 
   async obterTotalCentavos() {

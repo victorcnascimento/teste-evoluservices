@@ -7,16 +7,16 @@ class PagamentoPage {
   constructor(page) {
     this.page = page;
     this.tela = page.locator('#tela-pagamento');
-    this.btnVoltar = this.tela.locator('.btn-voltar');
-    this.titulo = this.tela.locator('.titulo');
+    this.btnVoltar = this.tela.getByRole('button', { name: 'Voltar' });
+    this.titulo = this.tela.getByRole('heading', { level: 1 });
     this.total = this.tela.locator('.valor-pagamento');
 
-    this.inputNome = page.locator('#nome-titular');
-    this.inputNumero = this.tela.locator('input[name="numero"]');
-    this.inputValidade = this.tela.locator('input[name="validade"]');
-    this.inputCvv = this.tela.locator('input[name="cvv"]');
-    this.inputCpf = this.tela.locator('input[name="cpf"]');
-    this.selectParcelas = this.tela.locator('select[name="parcelas"]');
+    this.inputNome = this.tela.getByPlaceholder('Como está no cartão');
+    this.inputNumero = this.tela.getByPlaceholder('0000 0000 0000 0000');
+    this.inputValidade = this.tela.getByPlaceholder('MM/AA');
+    this.inputCvv = this.tela.getByPlaceholder('123');
+    this.inputCpf = this.tela.getByPlaceholder('000.000.000-00');
+    this.selectParcelas = this.tela.getByRole('combobox');
 
     this.erroNome = this.tela.locator('#nome-titular + .erro');
     this.erroNumero = this.tela.locator('input[name="numero"] + .erro');
@@ -25,18 +25,18 @@ class PagamentoPage {
     this.erroCpf = this.tela.locator('input[name="cpf"] + .erro');
     this.erroParcelas = this.tela.locator('select[name="parcelas"] + .erro');
 
-    // Usa escopo da tela pois o id="btn-pagar" existe tanto na tela de pagamento quanto no popup
-    this.btnPagar = this.tela.locator('.btn-primary');
+    // Usa escopo da tela + getByRole pois o id="btn-pagar" existe tanto na tela quanto no popup
+    this.btnPagar = this.tela.getByRole('button', { name: 'Pagar' });
 
     this.popup = page.locator('#overlay-popup');
     this.popupTotal = this.popup.locator('.popup-total');
     this.popupParcelado = this.popup.locator('.popup-parcelado');
     this.popupCartao = this.popup.locator('.popup-cartao');
     this.btnFecharPopup = this.popup.locator('.btn-fechar');
-    this.btnConfirmarPopup = this.popup.locator('.btn-primary');
+    this.btnConfirmarPopup = this.popup.getByRole('button', { name: 'Pagar' });
 
     this.overlayLoading = page.locator('#overlay-loading');
-    this.toastErro = page.locator('#toasts .toast.toast-erro[role="alert"]');
+    this.toastErro = page.getByRole('alert');
   }
 
   async obterTotalCentavos() {
