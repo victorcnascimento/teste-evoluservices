@@ -30,7 +30,8 @@ Projeto de automação de testes End-to-End (E2E) desenvolvido com **JavaScript 
 ├── utils/
 │   └── testData.js            # Geradores dinâmicos de cartão (Luhn), CPF válido, validades e parser BRL
 ├── tests/
-│   ├── checkout.spec.js              # Cenários principais E2E (sucesso e cartão vencido)
+│   ├── checkout.spec.js              # Cenários principais E2E (sucesso, cartão vencido e recuperação)
+│   ├── navegacao-checkout.spec.js    # Controle de fluxo (cancelar popup e botão Voltar/troca de frete)
 │   └── validacoes-pagamento.spec.js  # Cenários negativos de validação dos campos do formulário
 ├── playwright.config.js       # Configuração do Playwright (timeouts, baseURL, relatórios)
 └── package.json               # Scripts e dependências do projeto
@@ -69,6 +70,10 @@ Projeto de automação de testes End-to-End (E2E) desenvolvido com **JavaScript 
 - **CVV:** rejeita menos de 3 dígitos (`"CVV inválido"`).
 - **CPF:** rejeita dígitos repetidos (`111.111.111-11`) e dígitos verificadores inválidos (`"CPF inválido"`).
 - **Parcelamento:** exige seleção de parcela (`"Selecione o parcelamento"`) mantendo o botão **Pagar** desabilitado.
+
+### 5. Navegação e controle de fluxo (`tests/navegacao-checkout.spec.js`)
+- **Cancelar no popup de confirmação:** fecha o modal sem disparar cobrança/loading e preserva os dados já preenchidos no formulário.
+- **Botão Voltar (`←`) e troca de frete:** retorna ao carrinho mantendo estado, altera o frete (de **Rápido** para **Retirar na loja**) e valida a atualização do total na tela de pagamento.
 
 ## Pré-requisitos
 

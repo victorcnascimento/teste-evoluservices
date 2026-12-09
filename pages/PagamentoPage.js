@@ -7,6 +7,7 @@ class PagamentoPage {
   constructor(page) {
     this.page = page;
     this.tela = page.locator('#tela-pagamento');
+    this.btnVoltar = this.tela.locator('.btn-voltar');
     this.titulo = this.tela.locator('.titulo');
     this.total = this.tela.locator('.valor-pagamento');
 
@@ -31,6 +32,7 @@ class PagamentoPage {
     this.popupTotal = this.popup.locator('.popup-total');
     this.popupParcelado = this.popup.locator('.popup-parcelado');
     this.popupCartao = this.popup.locator('.popup-cartao');
+    this.btnFecharPopup = this.popup.locator('.btn-fechar');
     this.btnConfirmarPopup = this.popup.locator('.btn-primary');
 
     this.overlayLoading = page.locator('#overlay-loading');
