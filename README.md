@@ -1,1 +1,95 @@
-# teste-evoluservices
+# Testes Automatizados E2E — Checkout Evoluservices
+
+Projeto de automação de testes End-to-End (E2E) desenvolvido com **JavaScript + Playwright** para validar o fluxo de checkout da aplicação de teste:
+`https://evoluservices.github.io/entrevista-qa-evo/`
+
+## Stack escolhida
+
+- **Linguagem:** JavaScript (Node.js)
+- **Framework E2E:** [Playwright Test](https://playwright.dev/)
+- **Padrão de organização:** Page Object Model (POM)
+
+### Por que JavaScript + Playwright?
+- Auto-waiting nativo para elementos assíncronos e telas com tempo de processamento variável (como o overlay de carregamento de 2s a 7s da aplicação).
+- Execução paralela rápida, suporte nativo a relatórios HTML, screenshots e traces em caso de falha.
+- Configuração simples e direta para execução local e edição ao vivo durante a entrevista técnica.
+
+## Estrutura do projeto
+
+```text
+.
+├── pages/
+│   ├── CarrinhoPage.js        # Interações e seletores da tela de resumo/carrinho (#tela-carrinho)
+│   ├── PagamentoPage.js       # Interações do formulário (#tela-pagamento), popup, loading e toasts
+│   └── SucessoPage.js         # Seletores e validações da tela de venda concluída (#tela-sucesso)
+├── utils/
+│   └── testData.js            # Geradores dinâmicos de cartão (Luhn), CPF válido, validades e parser BRL
+├── tests/
+│   ├── checkout.spec.js              # Cenários principais E2E (sucesso e cartão vencido)
+│   └── validacoes-pagamento.spec.js  # Cenários negativos de validação dos campos do formulário
+├── playwright.config.js       # Configuração do Playwright (timeouts, baseURL, relatórios)
+└── package.json               # Scripts e dependências do projeto
+```
+
+## Cenários cobertos
+
+### 1. Venda concluída com sucesso (`cartão válido`)
+- Valida carregamento da página, título, aviso de ambiente de teste e lista de itens sorteados no carrinho.
+- Valida consistência matemática: soma dos itens igual ao subtotal e ao total inicial, frete inicialmente como `—` e botão **Finalizar** desabilitado.
+- Seleciona o frete **Rápido**, valida atualização do frete, recálculo do total (`subtotal + frete`) e habilitação do botão **Finalizar**.
+- Avança para a tela de **Pagamento**, valida manutenção do total e estado inicial desabilitado do botão **Pagar**.
+- Preenche os campos com dados válidos (cartão gerado com algoritmo de Luhn, validade futura, CVV, CPF com dígitos verificadores válidos e parcelamento em `1x`).
+- Abre o popup de confirmação, valida valor total, parcelamento e máscara dos 4 últimos dígitos do cartão (`**** XXXX`).
+- Confirma o pagamento, valida exibição/ocultação do loading e a transição para a tela de **Sucesso** com total, parcelamento, cartão mascarado e botão de nova compra habilitado.
+
+### 2. Falha na venda por cartão vencido (`validade expirada`)
+- Seleciona frete **Demorado**, valida atualização do total e avança para a tela de **Pagamento**.
+- Preenche os campos com dados válidos, porém informando uma data de validade no passado (`MM/AA`).
+- Abre o popup de confirmação, valida resumo e confirma o envio.
+- Aguarda o processamento e valida:
+  - Exibição do toast de erro (`role="alert"`) com a mensagem: `"Validade do cartão incorreta. Verifique a data e tente novamente."`
+  - Permanência na tela de pagamento (tela de sucesso permanece oculta).
+  - Marcação visual de erro no campo de validade (classe `.invalido`) com a mensagem inline `"Cartão com validade expirada"`.
+  - Botão **Pagar** volta a ficar desabilitado até que a data de validade seja alterada.
+
+### 3. Validações de campos do formulário (`tests/validacoes-pagamento.spec.js`)
+- **Nome do titular:** rejeita menos de 3 letras ou presença de números (`"Informe o nome do titular (mín. 3 letras)"`).
+- **Número do cartão:** rejeita número que falha no algoritmo de Luhn (`"Número de cartão inválido"`).
+- **Validade (formato):** rejeita mês inexistente como `13/28` (`"Validade inválida (use MM/AA)"`).
+- **CVV:** rejeita menos de 3 dígitos (`"CVV inválido"`).
+- **CPF:** rejeita dígitos repetidos (`111.111.111-11`) e dígitos verificadores inválidos (`"CPF inválido"`).
+- **Parcelamento:** exige seleção de parcela (`"Selecione o parcelamento"`) mantendo o botão **Pagar** desabilitado.
+
+## Pré-requisitos
+
+- [Node.js](https://nodejs.org/) v18 ou superior
+- npm (instalado junto com o Node.js)
+
+## Instalação
+
+```bash
+npm install
+npx playwright install chromium
+```
+
+## Como executar os testes
+
+Executar todos os testes em modo headless (padrão):
+```bash
+npm test
+```
+
+Executar visualizando o navegador (modo headed):
+```bash
+npm run test:headed
+```
+
+Executar com a interface interativa do Playwright (UI Mode):
+```bash
+npm run test:ui
+```
+
+Abrir o relatório HTML após a execução:
+```bash
+npm run report
+```
