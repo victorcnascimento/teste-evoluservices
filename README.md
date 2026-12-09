@@ -93,19 +93,31 @@ Projeto de automação de testes End-to-End (E2E) desenvolvido com **JavaScript 
 
 ```bash
 npm install
-npx playwright install chromium
+npx playwright install chromium firefox
 ```
 
 ## Como executar os testes
 
-Executar todos os testes em modo headless (padrão):
+Executar todos os testes em todos os projetos (`chromium`, `mobile-chrome` e `firefox`):
 ```bash
 npm test
+```
+
+Executar em um projeto específico:
+```bash
+npm run test:chromium   # Desktop Chrome
+npm run test:mobile     # Mobile Chrome (Pixel 5)
+npm run test:firefox    # Desktop Firefox
 ```
 
 Executar visualizando o navegador (modo headed):
 ```bash
 npm run test:headed
+```
+
+Executar em câmera lenta (ex.: 400ms entre ações) no PowerShell:
+```powershell
+$env:SLOW_MO=400; npm run test:headed
 ```
 
 Executar com a interface interativa do Playwright (UI Mode):
