@@ -1,5 +1,7 @@
 # Testes Automatizados E2E — Checkout Evoluservices
 
+[![Playwright E2E Tests](https://github.com/victorcnascimento/teste-evoluservices/actions/workflows/playwright.yml/badge.svg)](https://github.com/victorcnascimento/teste-evoluservices/actions/workflows/playwright.yml)
+
 Projeto de automação de testes End-to-End (E2E) desenvolvido com **JavaScript + Playwright** para validar o fluxo de checkout da aplicação de teste:
 `https://evoluservices.github.io/entrevista-qa-evo/`
 
@@ -18,6 +20,9 @@ Projeto de automação de testes End-to-End (E2E) desenvolvido com **JavaScript 
 
 ```text
 .
+├── .github/
+│   └── workflows/
+│       └── playwright.yml            # Esteira CI/CD no GitHub Actions
 ├── pages/
 │   ├── CarrinhoPage.js        # Interações e seletores da tela de resumo/carrinho (#tela-carrinho)
 │   ├── PagamentoPage.js       # Interações do formulário (#tela-pagamento), popup, loading e toasts
@@ -93,3 +98,12 @@ Abrir o relatório HTML após a execução:
 ```bash
 npm run report
 ```
+
+## CI/CD (GitHub Actions)
+
+O workflow [.github/workflows/playwright.yml](.github/workflows/playwright.yml) executa automaticamente a suíte E2E no GitHub Actions em:
+- `push` na branch `main`
+- `pull_request` para a branch `main`
+- Execução manual pela aba **Actions** (`workflow_dispatch`)
+
+Ao final de cada execução, o relatório HTML (`playwright-report/`) é salvo como artefato por 14 dias (e, em caso de falha, `test-results/` com screenshots, vídeos e traces também é anexado).
