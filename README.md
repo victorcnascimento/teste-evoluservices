@@ -57,7 +57,12 @@ Projeto de automação de testes End-to-End (E2E) desenvolvido com **JavaScript 
   - Marcação visual de erro no campo de validade (classe `.invalido`) com a mensagem inline `"Cartão com validade expirada"`.
   - Botão **Pagar** volta a ficar desabilitado até que a data de validade seja alterada.
 
-### 3. Validações de campos do formulário (`tests/validacoes-pagamento.spec.js`)
+### 3. Recuperação após recusa por cartão vencido (`correção da validade`)
+- Simula o usuário digitando uma data de validade vencida, recebendo a recusa no processamento (toast de erro, classe `.invalido`, erro inline e botão **Pagar** desabilitado).
+- Corrige apenas o campo de validade para uma data futura e valida que o erro inline é limpo, os demais dados do formulário permanecem preservados e o botão **Pagar** volta a ficar habilitado.
+- Reenvia o pagamento, valida o popup de confirmação e confirma a conclusão da venda na tela de **Sucesso**.
+
+### 4. Validações de campos do formulário (`tests/validacoes-pagamento.spec.js`)
 - **Nome do titular:** rejeita menos de 3 letras ou presença de números (`"Informe o nome do titular (mín. 3 letras)"`).
 - **Número do cartão:** rejeita número que falha no algoritmo de Luhn (`"Número de cartão inválido"`).
 - **Validade (formato):** rejeita mês inexistente como `13/28` (`"Validade inválida (use MM/AA)"`).
