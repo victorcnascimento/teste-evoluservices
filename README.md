@@ -117,4 +117,4 @@ Ao final de cada execução, o relatório HTML (`playwright-report/`) é salvo c
 
 O acompanhamento das entregas, cenários descritos em **Gherkin**, melhorias futuras e bug reports encontrados durante a análise exploratória é mantido no quadro Kanban do projeto:
 
-- **Quadro no Trello:** https://trello.com/b/t5jkwJnU/meu-quadro-do-trello
+- **Quadro no Trello:** [Desafio Evoluservices (Kanban)](https://trello.com/b/t5jkwJnU/desafio-evoluservices)
