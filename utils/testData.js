@@ -86,12 +86,28 @@ function gerarValidadeVencida(anosAtras = 2) {
 }
 
 /**
+ * Retorna uma data de validade MM/AA deslocada em N meses a partir do mês atual.
+ * Usa dia 1 antes de alterar o mês para evitar overflow em dias 29/30/31.
+ * @param {number} offsetMeses (0 = mês atual, -1 = mês anterior, +1 = próximo mês)
+ * @returns {string}
+ */
+function gerarValidadeMesOffset(offsetMeses) {
+  const data = new Date();
+  data.setDate(1);
+  data.setMonth(data.getMonth() + offsetMeses);
+  const mes = String(data.getMonth() + 1).padStart(2, '0');
+  const ano = String(data.getFullYear() % 100).padStart(2, '0');
+  return `${mes}/${ano}`;
+}
+
+/**
  * Monta um conjunto completo de dados de pagamento para os testes E2E.
- * @param {{ expirado?: boolean, parcelas?: string, nome?: string, cvv?: string }} [opcoes]
+ * @param {{ expirado?: boolean, validade?: string, parcelas?: string, nome?: string, cvv?: string }} [opcoes]
  */
 function criarDadosPagamento(opcoes = {}) {
   const {
     expirado = false,
+    validade,
     parcelas = '1',
     nome = 'Maria Silva Teste',
     cvv = '123',
@@ -103,7 +119,7 @@ function criarDadosPagamento(opcoes = {}) {
     nome,
     numero,
     ultimos4: numero.slice(-4),
-    validade: expirado ? gerarValidadeVencida() : gerarValidadeFutura(),
+    validade: validade ?? (expirado ? gerarValidadeVencida() : gerarValidadeFutura()),
     cvv,
     cpf: gerarCpfValido(),
     parcelas,
@@ -116,5 +132,6 @@ module.exports = {
   gerarCpfValido,
   gerarValidadeFutura,
   gerarValidadeVencida,
+  gerarValidadeMesOffset,
   criarDadosPagamento,
 };

@@ -32,6 +32,7 @@ Projeto de automação de testes End-to-End (E2E) desenvolvido com **JavaScript 
 ├── tests/
 │   ├── checkout.spec.js              # Cenários principais E2E (sucesso, cartão vencido e recuperação)
 │   ├── navegacao-checkout.spec.js    # Controle de fluxo (cancelar popup e botão Voltar/troca de frete)
+│   ├── regras-negocio.spec.js        # Parcelamento dinâmico e testes de valor-limite (Boundary Testing)
 │   └── validacoes-pagamento.spec.js  # Cenários negativos de validação dos campos do formulário
 ├── playwright.config.js       # Configuração do Playwright (timeouts, baseURL, relatórios)
 └── package.json               # Scripts e dependências do projeto
@@ -74,6 +75,10 @@ Projeto de automação de testes End-to-End (E2E) desenvolvido com **JavaScript 
 ### 5. Navegação e controle de fluxo (`tests/navegacao-checkout.spec.js`)
 - **Cancelar no popup de confirmação:** fecha o modal sem disparar cobrança/loading e preserva os dados já preenchidos no formulário.
 - **Botão Voltar (`←`) e troca de frete:** retorna ao carrinho mantendo estado, altera o frete (de **Rápido** para **Retirar na loja**) e valida a atualização do total na tela de pagamento.
+
+### 6. Regras de negócio e Boundary Testing (`tests/regras-negocio.spec.js`)
+- **Parcelamento dinâmico:** valida que a quantidade de parcelas respeita `Math.min(6, Math.floor(total / 100))` e conclui a compra na maior parcela disponível validando popup e tela de sucesso.
+- **Fronteiras de validade:** valida que cartão vencendo no **mês/ano atual** é aprovado e cartão vencido no **mês imediatamente anterior** é recusado.
 
 ## Pré-requisitos
 
