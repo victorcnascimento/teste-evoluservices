@@ -112,3 +112,9 @@ O workflow [.github/workflows/playwright.yml](.github/workflows/playwright.yml) 
 - Execução manual pela aba **Actions** (`workflow_dispatch`)
 
 Ao final de cada execução, o relatório HTML (`playwright-report/`) é salvo como artefato por 14 dias (e, em caso de falha, `test-results/` com screenshots, vídeos e traces também é anexado).
+
+## Organização e Gestão Kanban (Trello)
+
+O acompanhamento das entregas, cenários descritos em **Gherkin**, melhorias futuras e bug reports encontrados durante a análise exploratória é mantido no quadro Kanban do projeto:
+
+- **Quadro no Trello:** https://trello.com/b/t5jkwJnU/meu-quadro-do-trello
