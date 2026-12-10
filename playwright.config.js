@@ -11,14 +11,13 @@ module.exports = defineConfig({
   expect: {
     timeout: 12_000, // O processamento do pagamento pode levar entre 2s e 7s
   },
-  reporter: [
-    ['list'],
-    ['html', { open: 'never' }],
-  ],
+  reporter: process.env.CI
+    ? [['github'], ['list'], ['html', { open: 'never' }]]
+    : [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: 'https://evoluservices.github.io/entrevista-qa-evo/',
     locale: 'pt-BR',
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     launchOptions: {

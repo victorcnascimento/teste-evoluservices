@@ -87,7 +87,7 @@ Projeto de automação de testes End-to-End (E2E) desenvolvido com **JavaScript 
 
 ## Pré-requisitos
 
-- [Node.js](https://nodejs.org/) v18 ou superior
+- [Node.js](https://nodejs.org/) v20 ou superior
 - npm (instalado junto com o Node.js)
 
 ## Instalação
