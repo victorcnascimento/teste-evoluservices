@@ -84,4 +84,39 @@ test.describe('Regras de negócio: parcelamento dinâmico e valor-limite de vali
     await pagamento.validarRecusaCartaoExpirado();
     await expect(sucesso.tela).toBeHidden();
   });
+
+  test('deve concluir venda com cartão Amex (15 dígitos) e CVV de 4 dígitos', async ({
+    carrinho,
+    pagamento,
+    sucesso,
+  }) => {
+    await carrinho.acessar();
+    const subtotalCentavos = await carrinho.obterSubtotalCentavos();
+    const freteCentavos = await carrinho.selecionarFrete('Retirar na loja');
+    const totalEsperadoCentavos = subtotalCentavos + freteCentavos;
+
+    await carrinho.avancarParaPagamento();
+    await expect(pagamento.tela).toBeVisible();
+
+    const dadosAmex = criarDadosPagamento({
+      prefixo: '378282',
+      tamanhoCartao: 15,
+      cvv: '1234',
+      parcelas: '1',
+    });
+    await pagamento.preencherFormulario(dadosAmex);
+    await expect(pagamento.inputNumero).toHaveValue(
+      dadosAmex.numero.replace(/(.{4})/g, '$1 ').trim()
+    );
+    await expect(pagamento.btnPagar).toBeEnabled();
+
+    await pagamento.clicarPagar();
+    await expect(pagamento.popup).toBeVisible();
+    await expect(pagamento.popupCartao).toHaveText(`**** ${dadosAmex.ultimos4}`);
+
+    await pagamento.confirmarNoPopup();
+    await expect(sucesso.tela).toBeVisible();
+    expect(await sucesso.obterTotalCentavos()).toBe(totalEsperadoCentavos);
+    await expect(sucesso.cartao).toHaveText(`**** ${dadosAmex.ultimos4}`);
+  });
 });

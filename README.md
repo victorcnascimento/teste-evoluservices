@@ -74,6 +74,7 @@ Projeto de automação de testes End-to-End (E2E) desenvolvido com **JavaScript 
 - **CVV:** rejeita menos de 3 dígitos (`"CVV inválido"`).
 - **CPF:** rejeita dígitos repetidos (`111.111.111-11`) e dígitos verificadores inválidos (`"CPF inválido"`).
 - **Parcelamento:** exige seleção de parcela (`"Selecione o parcelamento"`) mantendo o botão **Pagar** desabilitado.
+- **Recuperação de erros inline:** valida que corrigir Nome, Número, CVV e CPF remove `.invalido`, limpa a mensagem de erro e libera o botão **Pagar**.
 
 ### 5. Navegação e controle de fluxo (`tests/navegacao-checkout.spec.js`)
 - **Cancelar no popup de confirmação:** fecha o modal sem disparar cobrança/loading e preserva os dados já preenchidos no formulário.
@@ -83,9 +84,11 @@ Projeto de automação de testes End-to-End (E2E) desenvolvido com **JavaScript 
 ### 6. Regras de negócio e Boundary Testing (`tests/regras-negocio.spec.js`)
 - **Parcelamento dinâmico (2x+ determinístico):** garante total mínimo de `R$ 200,00`, valida que a quantidade de parcelas respeita `Math.min(6, Math.floor(total / 100))` (`>= 2` opções, com texto `"sem juros"`) e conclui a compra na maior parcela disponível validando popup e tela de sucesso.
 - **Fronteiras de validade:** valida que cartão vencendo no **mês/ano atual** é aprovado e cartão vencido no **mês imediatamente anterior** é recusado.
+- **Variante Amex (15 dígitos) + CVV de 4 dígitos:** valida geração/formatação de cartão com 15 dígitos (Luhn) e CVV de 4 dígitos concluindo a venda com sucesso.
 
 ### 7. Cálculo de frete parametrizado — Data-Driven (`tests/frete-data-driven.spec.js`)
 - Valida dinamicamente o resumo de frete, recálculo do total (`subtotal + frete`) e liberação do botão **Finalizar** para as 3 modalidades: **Rápido** (`R$ 45,00`), **Demorado** (`R$ 20,00`) e **Retirar na loja** (`R$ 0,00`).
+- **Troca sequencial na mesma sessão:** alterna entre as 3 modalidades na mesma tela garantindo que o total não acumula valores de fretes anteriores.
 
 ## Pré-requisitos
 

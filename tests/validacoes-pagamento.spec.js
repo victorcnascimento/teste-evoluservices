@@ -100,4 +100,47 @@ test.describe('Validações de campos do formulário de pagamento', () => {
     await expect(pagamento.erroParcelas).toHaveText('Selecione o parcelamento');
     await expect(pagamento.btnPagar).toBeDisabled();
   });
+
+  test('deve limpar classe invalido e mensagem de erro ao corrigir campos inválidos', async ({
+    pagamento,
+  }) => {
+    const dados = criarDadosPagamento();
+
+    await pagamento.inputNome.fill('Jo');
+    await pagamento.inputNome.blur();
+    await expect(pagamento.inputNome).toHaveClass(/invalido/);
+    await pagamento.inputNome.fill(dados.nome);
+    await pagamento.inputNome.blur();
+    await expect(pagamento.inputNome).not.toHaveClass(/invalido/);
+    await expect(pagamento.erroNome).toHaveText('');
+
+    await pagamento.inputNumero.fill('4111111111111112');
+    await pagamento.inputNumero.blur();
+    await expect(pagamento.inputNumero).toHaveClass(/invalido/);
+    await pagamento.inputNumero.fill(dados.numero);
+    await pagamento.inputNumero.blur();
+    await expect(pagamento.inputNumero).not.toHaveClass(/invalido/);
+    await expect(pagamento.erroNumero).toHaveText('');
+
+    await pagamento.inputValidade.fill(dados.validade);
+
+    await pagamento.inputCvv.fill('12');
+    await pagamento.inputCvv.blur();
+    await expect(pagamento.inputCvv).toHaveClass(/invalido/);
+    await pagamento.inputCvv.fill(dados.cvv);
+    await pagamento.inputCvv.blur();
+    await expect(pagamento.inputCvv).not.toHaveClass(/invalido/);
+    await expect(pagamento.erroCvv).toHaveText('');
+
+    await pagamento.inputCpf.fill('11111111111');
+    await pagamento.inputCpf.blur();
+    await expect(pagamento.inputCpf).toHaveClass(/invalido/);
+    await pagamento.inputCpf.fill(dados.cpf);
+    await pagamento.inputCpf.blur();
+    await expect(pagamento.inputCpf).not.toHaveClass(/invalido/);
+    await expect(pagamento.erroCpf).toHaveText('');
+
+    await pagamento.selectParcelas.selectOption(dados.parcelas);
+    await expect(pagamento.btnPagar).toBeEnabled();
+  });
 });

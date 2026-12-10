@@ -24,4 +24,18 @@ test.describe('Cálculo de frete parametrizado (Data-Driven)', () => {
       await expect(carrinho.btnFinalizar).toBeEnabled();
     });
   }
+
+  test('deve atualizar o total sem acumular fretes ao alternar modalidades na mesma sessão', async ({
+    carrinho,
+  }) => {
+    await carrinho.acessar();
+    const subtotalCentavos = await carrinho.obterSubtotalCentavos();
+
+    for (const { nome, esperadoCentavos } of modalidadesFrete) {
+      const freteCentavos = await carrinho.selecionarFrete(nome);
+      expect(freteCentavos).toBe(esperadoCentavos);
+      expect(await carrinho.obterFreteResumoCentavos()).toBe(esperadoCentavos);
+      expect(await carrinho.obterTotalCentavos()).toBe(subtotalCentavos + esperadoCentavos);
+    }
+  });
 });

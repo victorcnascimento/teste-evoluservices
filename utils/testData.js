@@ -9,14 +9,15 @@ function parseBRL(texto) {
 }
 
 /**
- * Gera um número de cartão de 16 dígitos válido pelo algoritmo de Luhn.
- * @param {string} prefixo
+ * Gera um número de cartão válido pelo algoritmo de Luhn (16 dígitos por padrão, 15 para Amex).
+ * @param {string} [prefixo]
+ * @param {number} [tamanho]
  * @returns {string}
  */
-function gerarCartaoValido(prefixo = '453201') {
+function gerarCartaoValido(prefixo = '453201', tamanho = 16) {
   const digitos = prefixo.split('').map(Number);
 
-  while (digitos.length < 15) {
+  while (digitos.length < tamanho - 1) {
     digitos.push(Math.floor(Math.random() * 10));
   }
 
@@ -102,7 +103,7 @@ function gerarValidadeMesOffset(offsetMeses) {
 
 /**
  * Monta um conjunto completo de dados de pagamento para os testes E2E.
- * @param {{ expirado?: boolean, validade?: string, parcelas?: string, nome?: string, cvv?: string }} [opcoes]
+ * @param {{ expirado?: boolean, validade?: string, parcelas?: string, nome?: string, cvv?: string, prefixo?: string, tamanhoCartao?: number }} [opcoes]
  */
 function criarDadosPagamento(opcoes = {}) {
   const {
@@ -111,9 +112,11 @@ function criarDadosPagamento(opcoes = {}) {
     parcelas = '1',
     nome = 'Maria Silva Teste',
     cvv = '123',
+    prefixo = '453201',
+    tamanhoCartao = 16,
   } = opcoes;
 
-  const numero = gerarCartaoValido();
+  const numero = gerarCartaoValido(prefixo, tamanhoCartao);
 
   return {
     nome,
