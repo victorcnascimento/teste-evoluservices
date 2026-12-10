@@ -81,7 +81,7 @@ Projeto de automação de testes End-to-End (E2E) desenvolvido com **JavaScript 
 - **Botão "Nova compra" após sucesso:** reinicia a jornada voltando ao carrinho limpo com frete `—`, botão **Finalizar** desabilitado e nova soma consistente dos itens.
 
 ### 6. Regras de negócio e Boundary Testing (`tests/regras-negocio.spec.js`)
-- **Parcelamento dinâmico:** valida que a quantidade de parcelas respeita `Math.min(6, Math.floor(total / 100))` e conclui a compra na maior parcela disponível validando popup e tela de sucesso.
+- **Parcelamento dinâmico (2x+ determinístico):** garante total mínimo de `R$ 200,00`, valida que a quantidade de parcelas respeita `Math.min(6, Math.floor(total / 100))` (`>= 2` opções, com texto `"sem juros"`) e conclui a compra na maior parcela disponível validando popup e tela de sucesso.
 - **Fronteiras de validade:** valida que cartão vencendo no **mês/ano atual** é aprovado e cartão vencido no **mês imediatamente anterior** é recusado.
 
 ### 7. Cálculo de frete parametrizado — Data-Driven (`tests/frete-data-driven.spec.js`)

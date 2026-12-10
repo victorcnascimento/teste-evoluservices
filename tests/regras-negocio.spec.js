@@ -2,22 +2,25 @@ const { test, expect } = require('../fixtures/pages.fixture');
 const { criarDadosPagamento, gerarValidadeMesOffset } = require('../utils/testData');
 
 test.describe('Regras de negócio: parcelamento dinâmico e valor-limite de validade', () => {
-  test('deve respeitar o limite dinâmico de parcelas (mín. R$ 100, teto 6x) e concluir venda parcelada', async ({
+  test('deve respeitar o limite dinâmico de parcelas (mín. R$ 100, teto 6x) e concluir venda parcelada (2x+)', async ({
     carrinho,
     pagamento,
     sucesso,
   }) => {
-    await carrinho.acessar();
-    const subtotalCentavos = await carrinho.obterSubtotalCentavos();
-    const freteCentavos = await carrinho.selecionarFrete('Rápido');
-    const totalEsperadoCentavos = subtotalCentavos + freteCentavos;
+    const { totalCentavos: totalEsperadoCentavos } = await carrinho.acessarComTotalMinimo(
+      20000,
+      'Rápido'
+    );
 
     await carrinho.avancarParaPagamento();
     await expect(pagamento.tela).toBeVisible();
 
     const maxParcelasEsperadas = Math.min(6, Math.floor(totalEsperadoCentavos / 10000));
+    expect(maxParcelasEsperadas).toBeGreaterThanOrEqual(2);
+
     const opcoesValidas = pagamento.selectParcelas.locator('option:not([disabled])');
     await expect(opcoesValidas).toHaveCount(maxParcelasEsperadas);
+    await expect(opcoesValidas.last()).toContainText('sem juros');
 
     const parcelaEscolhida = String(maxParcelasEsperadas);
     const dadosPagamento = criarDadosPagamento({ parcelas: parcelaEscolhida });

@@ -21,6 +21,30 @@ class CarrinhoPage {
     await this.page.goto('./');
   }
 
+  /**
+   * Acessa o carrinho e recarrega se necessário até atingir o total mínimo desejado
+   * após selecionar o frete informado (útil para garantir cenários de 2x+ parcelas).
+   * @param {number} minimoCentavos
+   * @param {'Rápido' | 'Demorado' | 'Retirar na loja'} [nomeFrete]
+   * @param {number} [maxTentativas]
+   */
+  async acessarComTotalMinimo(minimoCentavos, nomeFrete = 'Rápido', maxTentativas = 15) {
+    for (let tentativa = 1; tentativa <= maxTentativas; tentativa++) {
+      await this.acessar();
+      const subtotalCentavos = await this.obterSubtotalCentavos();
+      const freteCentavos = await this.selecionarFrete(nomeFrete);
+      const totalCentavos = subtotalCentavos + freteCentavos;
+
+      if (totalCentavos >= minimoCentavos) {
+        return { subtotalCentavos, freteCentavos, totalCentavos };
+      }
+    }
+
+    throw new Error(
+      `Não foi possível atingir ${minimoCentavos} centavos após ${maxTentativas} tentativas`
+    );
+  }
+
   async obterSomaItensCentavos() {
     const textos = await this.precosItens.allInnerTexts();
     return textos.reduce((acc, preco) => acc + parseBRL(preco), 0);
