@@ -9,6 +9,7 @@ Projeto de automação de testes End-to-End (E2E) desenvolvido com **JavaScript 
 
 - **Linguagem:** JavaScript (Node.js)
 - **Framework E2E:** [Playwright Test](https://playwright.dev/)
+- **Auditoria de Acessibilidade:** `@axe-core/playwright` (WCAG 2.0 / 2.1 A e AA)
 - **Padrão de organização:** Page Object Model (POM) + Custom Fixtures
 
 ### Por que JavaScript + Playwright?
@@ -32,6 +33,7 @@ Projeto de automação de testes End-to-End (E2E) desenvolvido com **JavaScript 
 ├── utils/
 │   └── testData.js            # Geradores dinâmicos de cartão (Luhn), CPF válido, validades e parser BRL
 ├── tests/
+│   ├── acessibilidade.spec.js        # Auditoria automatizada WCAG com @axe-core/playwright
 │   ├── checkout.spec.js              # Cenários principais E2E (sucesso, cartão vencido e recuperação)
 │   ├── frete-data-driven.spec.js     # Cálculo de frete parametrizado (Data-Driven)
 │   ├── navegacao-checkout.spec.js    # Controle de fluxo (cancelar popup e botão Voltar/troca de frete)
@@ -89,6 +91,10 @@ Projeto de automação de testes End-to-End (E2E) desenvolvido com **JavaScript 
 ### 7. Cálculo de frete parametrizado — Data-Driven (`tests/frete-data-driven.spec.js`)
 - Valida dinamicamente o resumo de frete, recálculo do total (`subtotal + frete`) e liberação do botão **Finalizar** para as 3 modalidades: **Rápido** (`R$ 45,00`), **Demorado** (`R$ 20,00`) e **Retirar na loja** (`R$ 0,00`).
 - **Troca sequencial na mesma sessão:** alterna entre as 3 modalidades na mesma tela garantindo que o total não acumula valores de fretes anteriores.
+
+### 8. Auditoria automatizada de acessibilidade (`tests/acessibilidade.spec.js`)
+- **Tela do carrinho (`#tela-carrinho`):** valida ausência de violações WCAG (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`) via `@axe-core/playwright`.
+- **Tela de pagamento (`#tela-pagamento`):** monitora regressões críticas ou sérias de acessibilidade filtrando apenas `label` e `select-name`, ambas decorrentes do bug já reportado aos devs (`[BUG] Labels do formulário sem atributo "for"`).
 
 ## Pré-requisitos
 
