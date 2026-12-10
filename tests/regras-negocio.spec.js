@@ -1,17 +1,12 @@
-const { test, expect } = require('@playwright/test');
-const { CarrinhoPage } = require('../pages/CarrinhoPage');
-const { PagamentoPage } = require('../pages/PagamentoPage');
-const { SucessoPage } = require('../pages/SucessoPage');
+const { test, expect } = require('../fixtures/pages.fixture');
 const { criarDadosPagamento, gerarValidadeMesOffset } = require('../utils/testData');
 
 test.describe('Regras de negócio: parcelamento dinâmico e valor-limite de validade', () => {
   test('deve respeitar o limite dinâmico de parcelas (mín. R$ 100, teto 6x) e concluir venda parcelada', async ({
-    page,
+    carrinho,
+    pagamento,
+    sucesso,
   }) => {
-    const carrinho = new CarrinhoPage(page);
-    const pagamento = new PagamentoPage(page);
-    const sucesso = new SucessoPage(page);
-
     await carrinho.acessar();
     const subtotalCentavos = await carrinho.obterSubtotalCentavos();
     const freteCentavos = await carrinho.selecionarFrete('Rápido');
@@ -42,12 +37,10 @@ test.describe('Regras de negócio: parcelamento dinâmico e valor-limite de vali
   });
 
   test('deve aprovar venda com cartão vencendo no mês/ano atual (fronteira válida)', async ({
-    page,
+    carrinho,
+    pagamento,
+    sucesso,
   }) => {
-    const carrinho = new CarrinhoPage(page);
-    const pagamento = new PagamentoPage(page);
-    const sucesso = new SucessoPage(page);
-
     await carrinho.acessar();
     await carrinho.selecionarFrete('Retirar na loja');
     await carrinho.avancarParaPagamento();
@@ -67,12 +60,10 @@ test.describe('Regras de negócio: parcelamento dinâmico e valor-limite de vali
   });
 
   test('deve recusar venda com cartão vencido no mês imediatamente anterior (fronteira expirada)', async ({
-    page,
+    carrinho,
+    pagamento,
+    sucesso,
   }) => {
-    const carrinho = new CarrinhoPage(page);
-    const pagamento = new PagamentoPage(page);
-    const sucesso = new SucessoPage(page);
-
     await carrinho.acessar();
     await carrinho.selecionarFrete('Retirar na loja');
     await carrinho.avancarParaPagamento();
@@ -87,14 +78,7 @@ test.describe('Regras de negócio: parcelamento dinâmico e valor-limite de vali
     await expect(pagamento.popup).toBeVisible();
     await pagamento.confirmarNoPopup();
 
-    await expect(pagamento.toastErro).toBeVisible();
-    await expect(pagamento.toastErro).toHaveText(
-      'Validade do cartão incorreta. Verifique a data e tente novamente.'
-    );
-    await expect(pagamento.tela).toBeVisible();
+    await pagamento.validarRecusaCartaoExpirado();
     await expect(sucesso.tela).toBeHidden();
-    await expect(pagamento.inputValidade).toHaveClass(/invalido/);
-    await expect(pagamento.erroValidade).toHaveText('Cartão com validade expirada');
-    await expect(pagamento.btnPagar).toBeDisabled();
   });
 });

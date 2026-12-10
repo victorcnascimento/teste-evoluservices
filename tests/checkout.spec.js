@@ -1,15 +1,13 @@
-const { test, expect } = require('@playwright/test');
-const { CarrinhoPage } = require('../pages/CarrinhoPage');
-const { PagamentoPage } = require('../pages/PagamentoPage');
-const { SucessoPage } = require('../pages/SucessoPage');
+const { test, expect } = require('../fixtures/pages.fixture');
 const { criarDadosPagamento, gerarValidadeFutura } = require('../utils/testData');
 
 test.describe('Checkout E2E - Evoluservices', () => {
-  test('deve concluir uma venda com sucesso utilizando cartão válido', async ({ page }) => {
-    const carrinho = new CarrinhoPage(page);
-    const pagamento = new PagamentoPage(page);
-    const sucesso = new SucessoPage(page);
-
+  test('deve concluir uma venda com sucesso utilizando cartão válido', async ({
+    page,
+    carrinho,
+    pagamento,
+    sucesso,
+  }) => {
     // 1. Acessa o carrinho e valida carregamento e consistência dos valores iniciais
     await carrinho.acessar();
     await expect(page).toHaveTitle('Checkout de Teste');
@@ -70,11 +68,11 @@ test.describe('Checkout E2E - Evoluservices', () => {
     await expect(sucesso.btnNovaCompra).toBeEnabled();
   });
 
-  test('deve falhar a venda ao informar um cartão com data de validade vencida', async ({ page }) => {
-    const carrinho = new CarrinhoPage(page);
-    const pagamento = new PagamentoPage(page);
-    const sucesso = new SucessoPage(page);
-
+  test('deve falhar a venda ao informar um cartão com data de validade vencida', async ({
+    carrinho,
+    pagamento,
+    sucesso,
+  }) => {
     // 1. Acessa o carrinho, seleciona frete e avança para o pagamento
     await carrinho.acessar();
     await expect(carrinho.tela).toBeVisible();
@@ -103,27 +101,15 @@ test.describe('Checkout E2E - Evoluservices', () => {
     await expect(pagamento.overlayLoading).toBeVisible();
 
     // 4. Valida falha no processamento: toast de erro, erro no campo de validade e bloqueio do pagamento
-    await expect(pagamento.toastErro).toBeVisible();
-    await expect(pagamento.toastErro).toHaveText(
-      'Validade do cartão incorreta. Verifique a data e tente novamente.'
-    );
-    await expect(pagamento.overlayLoading).toBeHidden();
-
-    await expect(pagamento.tela).toBeVisible();
+    await pagamento.validarRecusaCartaoExpirado();
     await expect(sucesso.tela).toBeHidden();
-
-    await expect(pagamento.inputValidade).toHaveClass(/invalido/);
-    await expect(pagamento.erroValidade).toHaveText('Cartão com validade expirada');
-    await expect(pagamento.btnPagar).toBeDisabled();
   });
 
   test('deve permitir corrigir a validade após recusa por cartão vencido e concluir a venda', async ({
-    page,
+    carrinho,
+    pagamento,
+    sucesso,
   }) => {
-    const carrinho = new CarrinhoPage(page);
-    const pagamento = new PagamentoPage(page);
-    const sucesso = new SucessoPage(page);
-
     // 1. Acessa o carrinho, seleciona frete e avança para pagamento
     await carrinho.acessar();
     await expect(carrinho.tela).toBeVisible();
@@ -146,16 +132,8 @@ test.describe('Checkout E2E - Evoluservices', () => {
     await pagamento.confirmarNoPopup();
 
     // 3. Confirma a recusa por cartão vencido e o bloqueio do botão Pagar
-    await expect(pagamento.toastErro).toBeVisible();
-    await expect(pagamento.toastErro).toHaveText(
-      'Validade do cartão incorreta. Verifique a data e tente novamente.'
-    );
-    await expect(pagamento.overlayLoading).toBeHidden();
-    await expect(pagamento.tela).toBeVisible();
+    await pagamento.validarRecusaCartaoExpirado();
     await expect(sucesso.tela).toBeHidden();
-    await expect(pagamento.inputValidade).toHaveClass(/invalido/);
-    await expect(pagamento.erroValidade).toHaveText('Cartão com validade expirada');
-    await expect(pagamento.btnPagar).toBeDisabled();
 
     // 4. Corrige apenas a data de validade para uma data futura e valida limpeza do erro
     await pagamento.inputValidade.fill(gerarValidadeFutura());

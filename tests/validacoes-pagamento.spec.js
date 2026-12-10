@@ -1,21 +1,17 @@
-const { test, expect } = require('@playwright/test');
-const { CarrinhoPage } = require('../pages/CarrinhoPage');
-const { PagamentoPage } = require('../pages/PagamentoPage');
+const { test, expect } = require('../fixtures/pages.fixture');
 const { criarDadosPagamento } = require('../utils/testData');
 
 test.describe('Validações de campos do formulário de pagamento', () => {
-  test.beforeEach(async ({ page }) => {
-    const carrinho = new CarrinhoPage(page);
-    const pagamento = new PagamentoPage(page);
-
+  test.beforeEach(async ({ carrinho, pagamento }) => {
     await carrinho.acessar();
     await carrinho.selecionarFrete('Retirar na loja');
     await carrinho.avancarParaPagamento();
     await expect(pagamento.tela).toBeVisible();
   });
 
-  test('deve validar nome do titular com menos de 3 letras ou com números', async ({ page }) => {
-    const pagamento = new PagamentoPage(page);
+  test('deve validar nome do titular com menos de 3 letras ou com números', async ({
+    pagamento,
+  }) => {
     const dados = criarDadosPagamento();
 
     await pagamento.preencherFormulario({ ...dados, nome: 'Jo' });
@@ -33,8 +29,7 @@ test.describe('Validações de campos do formulário de pagamento', () => {
     await expect(pagamento.btnPagar).toBeDisabled();
   });
 
-  test('deve validar número de cartão que falha no algoritmo de Luhn', async ({ page }) => {
-    const pagamento = new PagamentoPage(page);
+  test('deve validar número de cartão que falha no algoritmo de Luhn', async ({ pagamento }) => {
     const dados = criarDadosPagamento();
 
     await pagamento.preencherFormulario({ ...dados, numero: '4111111111111112' });
@@ -45,8 +40,7 @@ test.describe('Validações de campos do formulário de pagamento', () => {
     await expect(pagamento.btnPagar).toBeDisabled();
   });
 
-  test('deve validar data de validade com mês inexistente', async ({ page }) => {
-    const pagamento = new PagamentoPage(page);
+  test('deve validar data de validade com mês inexistente', async ({ pagamento }) => {
     const dados = criarDadosPagamento();
 
     await pagamento.preencherFormulario({ ...dados, validade: '13/28' });
@@ -57,8 +51,7 @@ test.describe('Validações de campos do formulário de pagamento', () => {
     await expect(pagamento.btnPagar).toBeDisabled();
   });
 
-  test('deve validar CVV com menos de 3 dígitos', async ({ page }) => {
-    const pagamento = new PagamentoPage(page);
+  test('deve validar CVV com menos de 3 dígitos', async ({ pagamento }) => {
     const dados = criarDadosPagamento();
 
     await pagamento.preencherFormulario({ ...dados, cvv: '12' });
@@ -69,8 +62,9 @@ test.describe('Validações de campos do formulário de pagamento', () => {
     await expect(pagamento.btnPagar).toBeDisabled();
   });
 
-  test('deve validar CPF com dígitos repetidos ou verificadores inválidos', async ({ page }) => {
-    const pagamento = new PagamentoPage(page);
+  test('deve validar CPF com dígitos repetidos ou verificadores inválidos', async ({
+    pagamento,
+  }) => {
     const dados = criarDadosPagamento();
 
     await pagamento.preencherFormulario({ ...dados, cpf: '11111111111' });
@@ -88,8 +82,9 @@ test.describe('Validações de campos do formulário de pagamento', () => {
     await expect(pagamento.btnPagar).toBeDisabled();
   });
 
-  test('deve exigir a seleção de parcelamento antes de habilitar o pagamento', async ({ page }) => {
-    const pagamento = new PagamentoPage(page);
+  test('deve exigir a seleção de parcelamento antes de habilitar o pagamento', async ({
+    pagamento,
+  }) => {
     const dados = criarDadosPagamento();
 
     await pagamento.inputNome.fill(dados.nome);

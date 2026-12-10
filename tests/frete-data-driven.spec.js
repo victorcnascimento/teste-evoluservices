@@ -1,5 +1,4 @@
-const { test, expect } = require('@playwright/test');
-const { CarrinhoPage } = require('../pages/CarrinhoPage');
+const { test, expect } = require('../fixtures/pages.fixture');
 
 const modalidadesFrete = [
   { nome: 'Rápido', esperadoCentavos: 4500 },
@@ -9,9 +8,9 @@ const modalidadesFrete = [
 
 test.describe('Cálculo de frete parametrizado (Data-Driven)', () => {
   for (const { nome, esperadoCentavos } of modalidadesFrete) {
-    test(`deve recalcular o total corretamente ao selecionar o frete "${nome}"`, async ({ page }) => {
-      const carrinho = new CarrinhoPage(page);
-
+    test(`deve recalcular o total corretamente ao selecionar o frete "${nome}"`, async ({
+      carrinho,
+    }) => {
       await carrinho.acessar();
       await expect(carrinho.tela).toBeVisible();
       await expect(carrinho.btnFinalizar).toBeDisabled();

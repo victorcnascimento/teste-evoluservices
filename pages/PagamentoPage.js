@@ -1,3 +1,4 @@
+const { expect } = require('@playwright/test');
 const { parseBRL } = require('../utils/testData');
 
 class PagamentoPage {
@@ -66,6 +67,21 @@ class PagamentoPage {
 
   async confirmarNoPopup() {
     await this.btnConfirmarPopup.click();
+  }
+
+  /**
+   * Valida o estado completo de recusa após envio de cartão com validade expirada.
+   */
+  async validarRecusaCartaoExpirado() {
+    await expect(this.toastErro).toBeVisible();
+    await expect(this.toastErro).toHaveText(
+      'Validade do cartão incorreta. Verifique a data e tente novamente.'
+    );
+    await expect(this.overlayLoading).toBeHidden();
+    await expect(this.tela).toBeVisible();
+    await expect(this.inputValidade).toHaveClass(/invalido/);
+    await expect(this.erroValidade).toHaveText('Cartão com validade expirada');
+    await expect(this.btnPagar).toBeDisabled();
   }
 }
 

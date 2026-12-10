@@ -9,7 +9,7 @@ Projeto de automação de testes End-to-End (E2E) desenvolvido com **JavaScript 
 
 - **Linguagem:** JavaScript (Node.js)
 - **Framework E2E:** [Playwright Test](https://playwright.dev/)
-- **Padrão de organização:** Page Object Model (POM)
+- **Padrão de organização:** Page Object Model (POM) + Custom Fixtures
 
 ### Por que JavaScript + Playwright?
 - Auto-waiting nativo para elementos assíncronos e telas com tempo de processamento variável (como o overlay de carregamento de 2s a 7s da aplicação).
@@ -23,6 +23,8 @@ Projeto de automação de testes End-to-End (E2E) desenvolvido com **JavaScript 
 ├── .github/
 │   └── workflows/
 │       └── playwright.yml            # Esteira CI/CD no GitHub Actions
+├── fixtures/
+│   └── pages.fixture.js              # Custom Fixtures injetando Page Objects automaticamente
 ├── pages/
 │   ├── CarrinhoPage.js        # Interações e seletores da tela de resumo/carrinho (#tela-carrinho)
 │   ├── PagamentoPage.js       # Interações do formulário (#tela-pagamento), popup, loading e toasts

@@ -1,17 +1,12 @@
-const { test, expect } = require('@playwright/test');
-const { CarrinhoPage } = require('../pages/CarrinhoPage');
-const { PagamentoPage } = require('../pages/PagamentoPage');
-const { SucessoPage } = require('../pages/SucessoPage');
+const { test, expect } = require('../fixtures/pages.fixture');
 const { criarDadosPagamento } = require('../utils/testData');
 
 test.describe('Navegação e controle de fluxo no checkout', () => {
   test('deve fechar o popup de confirmação sem disparar pagamento e preservar os dados preenchidos', async ({
-    page,
+    carrinho,
+    pagamento,
+    sucesso,
   }) => {
-    const carrinho = new CarrinhoPage(page);
-    const pagamento = new PagamentoPage(page);
-    const sucesso = new SucessoPage(page);
-
     await carrinho.acessar();
     await carrinho.selecionarFrete('Retirar na loja');
     await carrinho.avancarParaPagamento();
@@ -37,11 +32,9 @@ test.describe('Navegação e controle de fluxo no checkout', () => {
   });
 
   test('deve voltar ao carrinho, alterar o frete selecionado e atualizar o total no pagamento', async ({
-    page,
+    carrinho,
+    pagamento,
   }) => {
-    const carrinho = new CarrinhoPage(page);
-    const pagamento = new PagamentoPage(page);
-
     await carrinho.acessar();
     await expect(carrinho.tela).toBeVisible();
 
@@ -70,17 +63,15 @@ test.describe('Navegação e controle de fluxo no checkout', () => {
   });
 
   test('deve reiniciar o fluxo para o carrinho limpo ao clicar em "Nova compra" após sucesso', async ({
-    page,
     browserName,
+    carrinho,
+    pagamento,
+    sucesso,
   }) => {
     test.fail(
       browserName === 'firefox',
       'Bug conhecido no Firefox: location.reload() preserva #btn-finalizar habilitado — reportado em Report de Bugs no Trello'
     );
-
-    const carrinho = new CarrinhoPage(page);
-    const pagamento = new PagamentoPage(page);
-    const sucesso = new SucessoPage(page);
 
     await carrinho.acessar();
     await carrinho.selecionarFrete('Retirar na loja');
