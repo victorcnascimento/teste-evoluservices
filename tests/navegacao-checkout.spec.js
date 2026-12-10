@@ -97,4 +97,51 @@ test.describe('Navegação e controle de fluxo no checkout', () => {
     expect(await carrinho.obterSubtotalCentavos()).toBe(somaItensCentavos);
     expect(await carrinho.obterTotalCentavos()).toBe(somaItensCentavos);
   });
+
+  test('deve descartar parcela incompatível e preservar parcela válida ao alterar frete via botão Voltar', async ({
+    carrinho,
+    pagamento,
+  }) => {
+    const { subtotalCentavos, maxComRapido, maxSemFrete } =
+      await carrinho.acessarComMudancaLimiteParcelas();
+
+    await carrinho.avancarParaPagamento();
+    await expect(pagamento.tela).toBeVisible();
+
+    const opcoesValidas = pagamento.selectParcelas.locator('option:not([disabled])');
+    await expect(opcoesValidas).toHaveCount(maxComRapido);
+
+    const dadosPagamento = criarDadosPagamento({ parcelas: String(maxComRapido) });
+    await pagamento.preencherFormulario(dadosPagamento);
+    await expect(pagamento.selectParcelas).toHaveValue(String(maxComRapido));
+    await expect(pagamento.btnPagar).toBeEnabled();
+
+    await pagamento.btnVoltar.click();
+    await expect(carrinho.tela).toBeVisible();
+
+    await carrinho.selecionarFrete('Retirar na loja');
+    await carrinho.avancarParaPagamento();
+    await expect(pagamento.tela).toBeVisible();
+
+    expect(await pagamento.obterTotalCentavos()).toBe(subtotalCentavos);
+    await expect(opcoesValidas).toHaveCount(maxSemFrete);
+    await expect(pagamento.inputNome).toHaveValue(dadosPagamento.nome);
+    await expect(pagamento.inputValidade).toHaveValue(dadosPagamento.validade);
+    await expect(pagamento.inputCvv).toHaveValue(dadosPagamento.cvv);
+    await expect(pagamento.selectParcelas).toHaveValue('');
+    await expect(pagamento.btnPagar).toBeDisabled();
+
+    await pagamento.selectParcelas.selectOption('1');
+    await expect(pagamento.btnPagar).toBeEnabled();
+
+    await pagamento.btnVoltar.click();
+    await expect(carrinho.tela).toBeVisible();
+
+    await carrinho.selecionarFrete('Demorado');
+    await carrinho.avancarParaPagamento();
+    await expect(pagamento.tela).toBeVisible();
+
+    await expect(pagamento.selectParcelas).toHaveValue('1');
+    await expect(pagamento.btnPagar).toBeEnabled();
+  });
 });
