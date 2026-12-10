@@ -68,4 +68,42 @@ test.describe('Navegação e controle de fluxo no checkout', () => {
     await expect(pagamento.tela).toBeVisible();
     expect(await pagamento.obterTotalCentavos()).toBe(totalComRetirada);
   });
+
+  test('deve reiniciar o fluxo para o carrinho limpo ao clicar em "Nova compra" após sucesso', async ({
+    page,
+    browserName,
+  }) => {
+    test.fail(
+      browserName === 'firefox',
+      'Bug conhecido no Firefox: location.reload() preserva #btn-finalizar habilitado — reportado em Report de Bugs no Trello'
+    );
+
+    const carrinho = new CarrinhoPage(page);
+    const pagamento = new PagamentoPage(page);
+    const sucesso = new SucessoPage(page);
+
+    await carrinho.acessar();
+    await carrinho.selecionarFrete('Retirar na loja');
+    await carrinho.avancarParaPagamento();
+
+    const dadosPagamento = criarDadosPagamento({ expirado: false, parcelas: '1' });
+    await pagamento.preencherFormulario(dadosPagamento);
+    await pagamento.clicarPagar();
+    await pagamento.confirmarNoPopup();
+
+    await expect(sucesso.tela).toBeVisible();
+    await expect(sucesso.btnNovaCompra).toBeEnabled();
+
+    await sucesso.btnNovaCompra.click();
+
+    await expect(carrinho.tela).toBeVisible();
+    await expect(sucesso.tela).toBeHidden();
+    await expect(pagamento.tela).toBeHidden();
+    await expect(carrinho.freteResumo).toHaveText('—');
+    await expect(carrinho.btnFinalizar).toBeDisabled();
+
+    const somaItensCentavos = await carrinho.obterSomaItensCentavos();
+    expect(await carrinho.obterSubtotalCentavos()).toBe(somaItensCentavos);
+    expect(await carrinho.obterTotalCentavos()).toBe(somaItensCentavos);
+  });
 });

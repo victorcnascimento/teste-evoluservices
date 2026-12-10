@@ -76,6 +76,7 @@ Projeto de automação de testes End-to-End (E2E) desenvolvido com **JavaScript 
 ### 5. Navegação e controle de fluxo (`tests/navegacao-checkout.spec.js`)
 - **Cancelar no popup de confirmação:** fecha o modal sem disparar cobrança/loading e preserva os dados já preenchidos no formulário.
 - **Botão Voltar (`←`) e troca de frete:** retorna ao carrinho mantendo estado, altera o frete (de **Rápido** para **Retirar na loja**) e valida a atualização do total na tela de pagamento.
+- **Botão "Nova compra" após sucesso:** reinicia a jornada voltando ao carrinho limpo com frete `—`, botão **Finalizar** desabilitado e nova soma consistente dos itens.
 
 ### 6. Regras de negócio e Boundary Testing (`tests/regras-negocio.spec.js`)
 - **Parcelamento dinâmico:** valida que a quantidade de parcelas respeita `Math.min(6, Math.floor(total / 100))` e conclui a compra na maior parcela disponível validando popup e tela de sucesso.
